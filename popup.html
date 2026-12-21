@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>Team Board</title></head>
+<body>
+  <h1>Jira Team Board</h1>
+  <p class="board">Board: <b id="boardKey">—</b></p>
+  <label class="row"><input type="checkbox" id="enabled"> Activează pentru acest board</label>
+
+  <h2>Membrii echipei <small>(ordinea = ordinea pe board)</small></h2>
+  <textarea id="members" rows="8" placeholder="Un nume pe linie, ex:&#10;Ana Popescu&#10;Ion Ionescu"></textarea>
+  <button id="fromBoard" type="button">Importă userii de pe board</button>
+
+  <h2>Useri ascunși</h2>
+  <textarea id="removed" rows="3" placeholder="Un nume pe linie"></textarea>
+
+  <div class="actions">
+    <button id="save" type="button" class="primary">Salvează</button>
+    <button id="debug" type="button">Diagnostic</button>
+  </div>
+  <p id="status"></p>
+  <pre id="out" hidden></pre>
+  <script src="popup.js"></script>
+</body></html>
