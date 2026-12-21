@@ -2,13 +2,13 @@
   "manifest_version": 3,
   "name": "Jira Team Board Organizer",
   "version": "1.0.0",
-  "description": "Configurează echipa pe boardul Jira: userii din echipă primii, ceilalți la final, cu posibilitate de ascundere.",
+  "description": "Organize the Jira Standup participant list by team: team members first, everyone else last, with easy removal.",
   "permissions": ["storage"],
   "host_permissions": ["https://*.atlassian.net/*"],
   "action": { "default_popup": "popup.html", "default_title": "Team Board" },
   "content_scripts": [
     {
-      "matches": ["https://*.atlassian.net/jira/software/*"],
+      "matches": ["https://*.atlassian.net/jira/software/*", "https://*.atlassian.net/jira/people/*"],
       "js": ["content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"

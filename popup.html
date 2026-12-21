@@ -1,22 +1,43 @@
 <!doctype html>
-<html lang="ro"><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>Team Board</title></head>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>Team Board</title></head>
 <body>
-  <h1>Jira Team Board</h1>
-  <p class="board">Board: <b id="boardKey">—</b></p>
-  <label class="row"><input type="checkbox" id="enabled"> Activează pentru acest board</label>
+  <header class="top">
+    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <div><h1>Jira Team Board</h1><p class="sub" id="subtitle">Organize your Standup list by team</p></div>
+  </header>
 
-  <h2>Membrii echipei <small>(ordinea = ordinea pe board)</small></h2>
-  <textarea id="members" rows="8" placeholder="Un nume pe linie, ex:&#10;Ana Popescu&#10;Ion Ionescu"></textarea>
-  <button id="fromBoard" type="button">Importă userii de pe board</button>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
 
-  <h2>Useri ascunși</h2>
-  <textarea id="removed" rows="3" placeholder="Un nume pe linie"></textarea>
+  <main class="card">
+    <label class="switch">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+      <span class="switch-label">Enabled for this team</span>
+    </label>
 
-  <div class="actions">
-    <button id="save" type="button" class="primary">Salvează</button>
-    <button id="debug" type="button">Diagnostic</button>
-  </div>
-  <p id="status"></p>
+    <section>
+      <div class="section-head">
+        <h2>Team members</h2>
+        <span class="hint">Drag tags to reorder</span>
+      </div>
+      <div class="tagfield" id="membersField"><input id="membersInput" placeholder="Type a name and press Enter"></div>
+      <button id="fromBoard" type="button" class="ghost">⬇ Import new participants from Standup</button>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Hidden users</h2>
+        <span class="hint">Not shown in Standup</span>
+      </div>
+      <div class="tagfield" id="removedField"><input id="removedInput" placeholder="Type a name and press Enter"></div>
+    </section>
+  </main>
+
+  <footer class="actions">
+    <button id="save" type="button" class="primary">Save</button>
+    <button id="debug" type="button" class="ghost">Diagnostics</button>
+    <span id="status"></span>
+  </footer>
   <pre id="out" hidden></pre>
   <script src="popup.js"></script>
 </body></html>

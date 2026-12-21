@@ -1,53 +1,59 @@
 # Jira Team Board Organizer
 
-Extensie Chrome (Manifest V3) pentru boardurile Jira Cloud (ex. **LC Nexus Board**). Îți permite să definești echipa pentru fiecare board:
+Chrome extension (Manifest V3) for Jira Cloud boards (e.g. **LC Nexus Board**). It lets you define a team per board and organizes the **Standup** participant list:
 
-- membrii echipei apar **primii**, în ordinea pe care o setezi;
-- userii care nu fac parte din echipă sunt mutați **la finalul listei** și marcați cu „în afara echipei”;
-- userii din afara echipei pot fi **eliminați** de pe board cu un click (ascunși local, cu opțiune de „Arată din nou”).
+- team members appear **first**, in the order you choose;
+- users who are not in the team are moved to the **end** of the list and labeled "not in team";
+- non-team users can be removed from the list with one click (hidden locally, with a "Show again" option);
+- the team is edited as **tags** (chips): type a name + Enter, click `×` to remove, drag to reorder.
 
-> Notă: „Elimină” ascunde lane-ul doar în browserul tău. Nu șterge userul și nici tichetele din Jira.
+> Note: "Remove" only hides the participant in your own browser. It does not delete the user or any issue in Jira.
 
-## Instalare
+## Installation
 
-1. Descarcă sau clonează repo-ul:
+1. Download or clone the repository:
    ```
    git clone https://github.com/MihaAndronesi/jira-team-board.git
    ```
-2. În Chrome deschide `chrome://extensions`.
-3. Activează **Developer mode** (dreapta sus).
-4. Apasă **Load unpacked** și alege folderul `jira-team-board`.
-5. (Opțional) Fixează extensia în bara Chrome cu iconița puzzle.
+2. In Chrome, open `chrome://extensions`.
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the `jira-team-board` folder.
+5. (Optional) Pin the extension from the puzzle-piece menu.
 
-## Utilizare
+## Usage
 
-1. Deschide boardul în Jira (ex. `https://rws-dev.atlassian.net/jira/software/c/projects/LTLC/boards/692`).
-2. Din **Group** alege **Assignee**, ca să apară câte un lane per user.
-3. Apasă iconița extensiei:
-   - bifează **Activează pentru acest board**;
-   - apasă **Importă userii de pe board**, apoi lasă în listă doar membrii echipei, în ordinea dorită (câte un nume pe linie);
-   - apasă **Salvează**.
-4. Boardul se reordonează imediat. Pe lane-urile din afara echipei apare butonul **✕ Elimină**.
-5. Din colțul din dreapta jos poți apăsa **Arată din nou** pentru a reafișa userii ascunși.
+1. Open your board in Jira (e.g. `https://rws-dev.atlassian.net/jira/software/c/projects/LTLC/boards/692`) and start the **Standup** panel, which shows the participant list.
+2. Click the extension icon:
+   - check **Enable for this board**;
+   - click **Import participants from Standup**, then remove (`×`) everyone who is not in your team and drag tags to set the order;
+   - you can also type names manually and press Enter;
+   - click **Save**.
+3. The Standup list reorders immediately: team members first, the others last with a "not in team" badge and a **✕ Remove** button.
+4. Use **Show again** (bottom right of the page) or the **Hidden users** tags in the popup to restore hidden participants.
 
-Configurația se salvează per board (`chrome.storage.sync`) și se sincronizează între dispozitivele cu același cont Chrome.
+### Working with several boards
 
-## Cum funcționează
+Every board you configure becomes a **tab** at the top of the popup (the board open in the browser has a green dot). Click a tab to edit that team; each tab has its own enable switch, team members and hidden users. The team is tied to the board id in the URL (e.g. `.../boards/692` and `.../boards/7140`), and the extension also runs on `/jira/people/.../boards/...` pages. To add a new team, open that board in Jira, open the popup (a new tab appears for it) and set it up. Importing participants from Standup works for the board that is open in the browser tab.
 
-- `content.js` rulează pe paginile `*.atlassian.net/jira/software/*`, detectează antetele de swimlane (`data-testid` care conține `swimlane` și `header`) și potrivește numele cu lista echipei (potrivire parțială, fără diferențe majuscule/minuscule).
-- Reordonarea se face prin CSS (`order`), fără a muta noduri DOM, ca să nu intre în conflict cu React din Jira. Un `MutationObserver` reaplică ordinea când Jira redesenează boardul.
-- `popup.html/js` gestionează configurația; butonul **Diagnostic** afișează lane-urile și `data-testid`-urile găsite.
+The configuration is stored per board in `chrome.storage.sync`, so it follows your Chrome account across devices.
 
-## Depanare
+## How it works
 
-Jira își schimbă periodic structura HTML. Dacă lane-urile nu se reordonează, apasă **Diagnostic** în popup: vei vedea lista de `data-testid` cu „swimlane” din pagină. Ajustează `DEFAULT_SELECTORS.header` din `content.js` (sau `selectors` în configurație) cu valoarea corectă.
+- `content.js` runs on `*.atlassian.net/jira/software/*`, finds the Standup participants (`data-testid="rituals.standups.participant.item.<accountId>"`) and matches their names against your team list (case-insensitive, partial match).
+- Reordering uses CSS `order`, without moving DOM nodes, so it does not conflict with Jira's React rendering. A `MutationObserver` re-applies the order whenever Jira re-renders the panel.
+- The order affects how the list is displayed; the Previous/Next buttons in Standup may still follow Jira's internal order.
+- `popup.html/js/css` is the configuration UI; **Diagnostics** shows the participants that were detected.
 
-## Structură
+## Troubleshooting
+
+Jira changes its HTML from time to time. If the list does not reorder, click **Diagnostics** in the popup to check whether participants are detected; otherwise adjust the selector in `findLanes()` in `content.js`.
+
+## Structure
 
 ```
-manifest.json   configurația extensiei
-content.js      logica de reordonare/ascundere
-content.css     stiluri pentru badge, buton și bară
-popup.html/js/css  interfața de configurare
-icons/          iconițe
+manifest.json      extension configuration
+content.js         reorder/hide logic
+content.css        styles for the badge, button and restore bar
+popup.html/js/css  configuration UI (tag fields)
+icons/             icons
 ```
