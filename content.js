@@ -18,16 +18,19 @@
     return m ? m[1] : null;
   };
 
-  const load = () => new Promise(res => chrome.storage.sync.get(['boards'], r => {
-    const boards = r.boards || {};
+  const load = () => new Promise(res => { if (!alive()) return res({}); chrome.storage.sync.get(['boards'], r => {
+    const boards = (r && r.boards) || {};
     // migrate legacy keys like "LTLC-692" -> "692"
     for (const k of Object.keys(boards)) {
       const mm = k.match(/^.+-(\d+)$/);
       if (mm && !boards[mm[1]]) { boards[mm[1]] = boards[k]; delete boards[k]; }
     }
     res(boards);
-  }));
-  const save = boards => new Promise(res => chrome.storage.sync.set({ boards }, res));
+  }); });
+  const save = boards => new Promise(res => { if (!alive()) return res(); chrome.storage.sync.set({ boards }, () => res()); });
+
+  // After the extension is reloaded/updated, old content scripts lose access to chrome.* APIs.
+  const alive = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (_) { return false; } };
 
   const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -72,7 +75,7 @@
         const n = norm(name);
         const idx = members.findIndex(m => n.includes(m));
         const isMember = idx !== -1;
-        const isRemoved = !isMember && [...removed].some(r => n.includes(r));
+        const isRemoved = !isMember && (n === 'unassigned' || [...removed].some(r => n.includes(r)));
         lane.style.order = String(isMember ? idx : 1000);
         lane.style.display = isRemoved ? 'none' : '';
         if (isRemoved) hiddenCount++;
@@ -119,26 +122,43 @@
     apply();
   }
 
-  chrome.runtime.onMessage.addListener((msg, _s, send) => {
-    if (msg && msg.type === 'jtb-debug') {
-      const c = cfg || { selectors: DEFAULT_SELECTORS };
-      const lanes = findLanes();
-      const testids = [...new Set([...document.querySelectorAll('[data-testid*="standups"]')].map(e => e.dataset.testid))];
-      send({ boardKey: boardKey(), lanes: lanes.map(l => l.name), testids });
+  chrome.runtime.onMessage.addListener((msg, _sender, send) => {
+    if (!msg || typeof msg.type !== 'string' || !alive()) return false;
+    switch (msg.type) {
+      case 'jtb-me':
+        fetch('/rest/api/3/myself', { credentials: 'include', headers: { Accept: 'application/json' } })
+          .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+          .then(j => send({ displayName: j.displayName || '', accountId: j.accountId || '' }))
+          .catch(() => send(null));
+        return true;                       // async response: keep the port open
+      case 'jtb-info': {
+        const h = document.querySelector('h1');
+        send({ name: ((h && h.textContent) || document.title || '').replace(/\s+/g, ' ').trim() });
+        return false;
+      }
+      case 'jtb-names':
+        send({ names: findLanes().map(l => l.name) });
+        return false;
+      case 'jtb-debug': {
+        const testids = [...new Set([...document.querySelectorAll('[data-testid*="standups"]')].map(e => e.dataset.testid))];
+        send({ boardKey: boardKey(), lanes: findLanes().map(l => l.name), testids });
+        return false;
+      }
+      default:
+        return false;
     }
-    if (msg && msg.type === 'jtb-info') {
-      const h = document.querySelector('h1');
-      send({ name: ((h && h.textContent) || document.title || '').replace(/\s+/g, ' ').trim() });
-    }
-    if (msg && msg.type === 'jtb-names') {
-      send({ names: findLanes().map(l => l.name) });
-    }
-    return true;
   });
 
-  chrome.storage.onChanged.addListener(init);
-  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  let observer = null, urlTimer = null;
+  const shutdown = () => { clearTimeout(timer); clearInterval(urlTimer); if (observer) observer.disconnect(); };
+
+  chrome.storage.onChanged.addListener(() => { if (alive()) init().catch(() => {}); else shutdown(); });
+  observer = new MutationObserver(() => { if (alive()) schedule(); else shutdown(); });
+  observer.observe(document.body, { childList: true, subtree: true });
   let lastUrl = location.href;
-  setInterval(() => { if (location.href !== lastUrl) { lastUrl = location.href; init(); } }, 1000);
-  init();
+  urlTimer = setInterval(() => {
+    if (!alive()) return shutdown();
+    if (location.href !== lastUrl) { lastUrl = location.href; init().catch(() => {}); }
+  }, 1000);
+  init().catch(() => {});
 })();
