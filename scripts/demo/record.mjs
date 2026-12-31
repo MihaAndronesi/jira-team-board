@@ -24,8 +24,11 @@ const STAGE = { width: 1200, height: 760 };
 const BOARD = { x: 0, y: 44, width: 1200, height: 668 };
 const POPUP = { x: 468, y: 48, width: 720, height: 640 };
 
-const ME = 'Dana Reed';
-const TEAM = ['Alice Carter', 'Dana Reed', 'Hugo Stein', 'Maya Lopez', 'Oliver Grant'];
+const ME = 'Nicolae Matei';
+const TEAM = [
+  'Ana-Maria Mihai', 'Anca Bâlc', 'Andrei Ille', 'Bianca Constantinescu', 'Bianca Crăciun',
+  'Crina Berinde', 'Denisa Biriș', 'Mihaela Andronesi', 'Nicolae Matei', 'Viorel Culea'
+];
 const OTHERS = ['Ben Novak', 'Priya Shah', 'Tom Becker'];
 const boardUrl = id => `https://demo.atlassian.net/jira/software/c/projects/DEMO/boards/${id}`;
 const board = (id, name, members) => ({ name, enabled: true, members, removed: [], url: boardUrl(id) });
@@ -50,7 +53,7 @@ const extensionId = dir => createHash('sha256').update(dir).digest('hex').slice(
 async function serve(route) {
   const url = new URL(route.request().url());
   const isJira = url.hostname === 'demo.atlassian.net';
-  if (isJira && url.pathname === '/rest/api/3/myself') return route.fulfill({ json: { displayName: ME, accountId: 'user-8' } });
+  if (isJira && url.pathname === '/rest/api/3/myself') return route.fulfill({ json: { displayName: ME, accountId: 'user-4' } });
   if (isJira && url.pathname.includes('/boards/')) return route.fulfill({ path: path.join(HERE, 'board.html') });
   // Update check: answer with the local manifest, so the popup never shows "Update".
   if (url.hostname === 'raw.githubusercontent.com') {
@@ -255,7 +258,7 @@ const scenarios = {
     await r.openPopup();
     await r.show('Open the extension on your board');
     await r.click(r.popup.locator('#fromBoard'));
-    await until('8 imported members', async () => await r.popup.locator('#membersField .tag').count() === 8);
+    await until('all participants imported', async () => await r.popup.locator('#membersField .tag').count() === TEAM.length + OTHERS.length);
     await r.show('Import the Standup participants');
 
     for (const name of OTHERS) {
@@ -273,7 +276,7 @@ const scenarios = {
   },
 
   async 'hide-and-restore'(r) {
-    await r.openBoard(102, { 102: board(102, 'Atlas Board', TEAM) });
+    await r.openBoard(102, { 102: board(102, 'Tyke', TEAM) });
     const everyone = [...TEAM, 'Tom Becker', 'Ben Novak', 'Priya Shah'];
     await r.expectNames(everyone);
     await until('3 "not in team" badges', async () => await r.board.locator('.jtb-extra-badge:visible').count() === 3);
@@ -294,16 +297,16 @@ const scenarios = {
   async 'multiple-boards'(r) {
     await r.openBoard(101, {
       101: board(101, 'Phoenix Board', OTHERS),
-      102: { ...board(102, 'Atlas Board', TEAM), removed: OTHERS },
+      102: { ...board(102, 'Tyke', TEAM), removed: OTHERS },
       103: board(103, 'Orion Board', ['Ines Marin', 'Karl Weber'])
     });
     await until('board organized', async () => (await r.visibleNames())[0] === 'Ben Novak');
     await r.show('Each board has its own team');
 
     await r.openPopup();
-    await until('own team first', async () => (await r.popup.locator('.tab').first().textContent()).startsWith('★Atlas Board'));
+    await until('own team first', async () => (await r.popup.locator('.tab').first().textContent()).startsWith('★Tyke'));
     await r.show('★ is your team, the green dot is the open board', 2200);
-    await r.click(r.popup.locator('.tab', { hasText: 'Atlas Board' }));
+    await r.click(r.popup.locator('.tab', { hasText: 'Tyke' }));
     await r.show('Click a tab to edit that team');
     const popup = await r.popup.locator('body').screenshot({ animations: 'disabled' });
 
@@ -316,7 +319,7 @@ const scenarios = {
     const opened = r.context.waitForEvent('page');
     await r.click(r.popup.locator('#openBoard'));
     r.board = await opened;
-    await until('Atlas Board opened in a new tab', () => r.board.url() === boardUrl(102));
+    await until('Tyke board opened in a new tab', () => r.board.url() === boardUrl(102));
     // A tab created by the extension starts loading before serve() is attached, so load it again.
     await r.board.goto(boardUrl(102));
     await r.board.setViewportSize({ width: BOARD.width, height: BOARD.height });

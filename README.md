@@ -34,7 +34,7 @@ Chrome extension (Manifest V3) for Jira Cloud boards (e.g. **LC Nexus Board**). 
 
 </details>
 
-The demo uses a fake board with fictional names.
+The demo uses a fake board with sample tasks.
 
 ## Installation
 

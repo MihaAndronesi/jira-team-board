@@ -36,7 +36,7 @@ There is no build, linter, unit test suite or CI.
 - Insert user and board names with `textContent`, never `innerHTML`.
 - Keep permissions minimal; a new one needs a clear reason.
 - Update the README when behavior visible to users changes.
-- Use only fictional names and boards in the demo.
+- Use only the fake board and sample tasks in the demo, never screenshots of a real Jira.
 
 ## Gotchas
 - **Jira's HTML is not a stable API.** Participants are found by `data-testid` in `findLanes()` in `content.js`. If it changes, update `scripts/demo/board.html` too.

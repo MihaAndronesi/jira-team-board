@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Stand-in for a Jira board with the Standup panel open. All names are fictional.
+<!-- Stand-in for a Jira board with the Standup panel open. The people must match TEAM and OTHERS in record.mjs.
      content.js depends on: the participant data-testid, button[aria-label] and h1. -->
 <html lang="en">
 <head>
@@ -14,14 +14,14 @@
   .layout { display: grid; grid-template-columns: 420px 1fr; gap: 20px; padding: 0 24px }
   .standup { border: 1px solid #dfe1e6; border-radius: 8px; padding: 14px; background: #fff }
   .standup h2 { margin: 0 0 8px; font-size: 15px }
-  .participant { display: flex; align-items: center; min-height: 46px; border-top: 1px solid #ebecf0 }
+  .participant { display: flex; align-items: center; min-height: 34px; border-top: 1px solid #ebecf0 }
   .person { display: flex; align-items: center; gap: 10px; flex: 1; border: 0; background: none; font: inherit; color: inherit; padding: 0; text-align: left }
-  .avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700 }
+  .avatar { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700 }
   .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px }
   .column { background: #f4f5f7; border-radius: 8px; padding: 10px; min-height: 520px }
   .column h3 { margin: 0 0 10px; font-size: 12px; color: #5e6c84 }
   .issue { background: #fff; border-radius: 4px; padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 2px #091e4240 }
-  .issue small { display: block; margin-top: 8px; color: #6b778c }
+  .issue small { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; color: #6b778c }
 </style>
 </head>
 <body>
@@ -31,10 +31,18 @@
   <div class="columns" id="columns"></div>
 </div>
 <script>
-  const BOARDS = { 101: 'Phoenix Board', 102: 'Atlas Board', 103: 'Orion Board' };
-  const PEOPLE = ['Tom Becker', 'Maya Lopez', 'Ben Novak', 'Unassigned', 'Oliver Grant', 'Alice Carter', 'Priya Shah', 'Hugo Stein', 'Dana Reed'];
+  const BOARDS = { 101: 'Phoenix Board', 102: 'Tyke', 103: 'Orion Board' };
+  const PEOPLE = [
+    'Tom Becker', 'Viorel Culea', 'Bianca Crăciun', 'Ben Novak', 'Nicolae Matei', 'Unassigned', 'Crina Berinde',
+    'Mihaela Andronesi', 'Priya Shah', 'Anca Bâlc', 'Denisa Biriș', 'Andrei Ille', 'Bianca Constantinescu', 'Ana-Maria Mihai'
+  ];
   const COLORS = ['#0052cc', '#00875a', '#5243aa', '#7a869a', '#bf6a00', '#008da6', '#c9372c', '#206a83', '#6e5dc6'];
-  const ISSUES = { 'To do': ['Update help page', 'Review API limits', 'Add export filter'], 'In progress': ['Fix login redirect', 'Improve search'], Done: ['Refresh icons', 'Clean up settings'] };
+  const ISSUES = {
+    'To do': [['Update help page', 'Anca Bâlc'], ['Review API limits', 'Tom Becker'], ['Add export filter', 'Denisa Biriș'], ['Check translations', 'Bianca Crăciun']],
+    'In progress': [['Fix login redirect', 'Viorel Culea'], ['Improve search', 'Ben Novak'], ['Sort Standup list', 'Mihaela Andronesi'], ['Record demo', 'Nicolae Matei']],
+    Done: [['Refresh icons', 'Crina Berinde'], ['Clean up settings', 'Priya Shah'], ['Update tests', 'Andrei Ille']]
+  };
+  const avatar = name => `<span class="avatar" title="${name}" style="background:${COLORS[PEOPLE.indexOf(name) % COLORS.length]}">${name.split(' ').map(w => w[0]).join('')}</span>`;
 
   const id = location.pathname.match(/\/boards\/(\d+)/)[1];
   document.querySelector('h1').textContent = document.title = BOARDS[id];
@@ -42,13 +50,13 @@
   document.getElementById('participants').innerHTML = PEOPLE.map((name, i) => `
     <div class="participant" data-testid="rituals.standups.participant.item.user-${i}">
       <button class="person" type="button" aria-label="${name}">
-        <span class="avatar" style="background:${COLORS[i]}">${name.split(' ').map(w => w[0]).join('')}</span>${name}
+        ${avatar(name)}${name}
       </button>
     </div>`).join('');
 
   let n = 1;
   document.getElementById('columns').innerHTML = Object.entries(ISSUES).map(([title, issues]) => `
-    <div class="column"><h3>${title.toUpperCase()}</h3>${issues.map(t => `<div class="issue">${t}<small>DEMO-${n++}</small></div>`).join('')}</div>`).join('');
+    <div class="column"><h3>${title.toUpperCase()}</h3>${issues.map(([t, who]) => `<div class="issue">${t}<small>DEMO-${n++}${avatar(who)}</small></div>`).join('')}</div>`).join('');
 </script>
 </body>
 </html>
