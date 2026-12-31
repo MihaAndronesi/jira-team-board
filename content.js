@@ -56,18 +56,34 @@
     });
   }
 
+  const clearMarks = el => el.querySelectorAll('.jtb-extra-badge, .jtb-remove-btn').forEach(e => e.remove());
+
+  // Undo everything apply() did, when the board is disabled or has no configuration.
+  let applied = false;
+  function restore() {
+    if (!applied) return;
+    applied = false;
+    findLanes().forEach(({ lane }) => { lane.style.order = ''; lane.style.display = ''; clearMarks(lane); });
+    document.querySelectorAll('[data-jtb-flex]').forEach(p => {
+      p.style.display = ''; p.style.flexDirection = ''; delete p.dataset.jtbFlex;
+    });
+    renderRestore(0);
+  }
+
   function apply() {
-    if (!cfg || !cfg.enabled || running) return;
+    if (running) return;
+    if (!cfg || !cfg.enabled) return restore();
     running = true;
     try {
       const lanes = findLanes();
       if (!lanes.length) return;
+      applied = true;
       const members = cfg.members.map(norm);
       const removed = new Set((cfg.removed || []).map(norm));
       const parent = lanes[0].lane.parentElement;
       if (parent && lanes.every(l => l.lane.parentElement === parent)) {
         const cs = getComputedStyle(parent);
-        if (cs.display !== 'flex' && cs.display !== 'grid') { parent.style.display = 'flex'; parent.style.flexDirection = 'column'; }
+        if (cs.display !== 'flex' && cs.display !== 'grid') { parent.style.display = 'flex'; parent.style.flexDirection = 'column'; parent.dataset.jtbFlex = ''; }
       }
 
       let hiddenCount = 0;
@@ -79,7 +95,8 @@
         lane.style.order = String(isMember ? idx : 1000);
         lane.style.display = isRemoved ? 'none' : '';
         if (isRemoved) hiddenCount++;
-        if (!isMember && !isRemoved && !header.querySelector('.jtb-remove-btn')) {
+        if (isMember || isRemoved) clearMarks(header);   // e.g. added to the team after being marked
+        else if (!header.querySelector('.jtb-remove-btn')) {
           const badge = document.createElement('span');
           badge.className = 'jtb-extra-badge'; badge.textContent = 'not in team';
           const btn = document.createElement('button');
@@ -111,7 +128,8 @@
       });
       document.body.appendChild(bar);
     }
-    bar.querySelector('span').textContent = `${count} hidden user(s)`;
+    const text = `${count} hidden user(s)`, label = bar.querySelector('span');
+    if (label.textContent !== text) label.textContent = text;   // an unneeded write would trigger the MutationObserver forever
   }
 
   let timer = null;

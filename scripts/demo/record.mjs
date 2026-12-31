@@ -245,7 +245,7 @@ class Recorder {
   }
 }
 
-/* ---------- scenarios: each returns { file name: contents } ---------- */
+/* ---------- scenarios: each returns { file name: contents }, empty if it only checks ---------- */
 
 const standupPanel = r => r.board.locator('.standup').screenshot();
 
@@ -327,6 +327,40 @@ const scenarios = {
     await r.expectNames([...TEAM].reverse());
     await r.show('Open another board directly from the popup', 3000);
     return { 'multiple-boards.gif': r.gif(), 'popup.png': popup };
+  },
+
+  async regressions(r) {
+    await r.openBoard(102);
+    const jiraOrder = await r.visibleNames();
+    const marks = r.board.locator('.jtb-extra-badge, .jtb-remove-btn, .jtb-restore-bar');
+    const popup = await r.newPopupPage();
+    const save = (members, enabled = true) => popup.evaluate(boards => chrome.storage.sync.set({ boards }),
+      { 102: { ...board(102, 'Tyke', members), enabled } });
+
+    await save(TEAM);
+    await until('the hidden users bar', () => r.board.locator('.jtb-restore-bar').count());
+    await sleep(600);   // let the 250 ms debounce settle
+    const changes = await r.board.evaluate(() => new Promise(res => {
+      let n = 0;
+      new MutationObserver(list => { n += list.length; }).observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => res(n), 1000);
+    }));
+    if (changes) throw new Error(`content.js keeps changing an idle page (${changes} changes in 1 s)`);
+    await until('3 people marked "not in team"', async () => await r.board.locator('.jtb-extra-badge').count() === 3);
+    await save([...TEAM, 'Ben Novak']);
+    await until('no badge on a person added to the team', async () => await r.board.locator('.jtb-extra-badge').count() === 2);
+    await save(TEAM, false);
+    await r.expectNames(jiraOrder);
+    await until('a disabled board has no marks', async () => await marks.count() === 0);
+    await save(TEAM);
+    await until('enabling the board marks people again', async () => await r.board.locator('.jtb-extra-badge').count() === 3);
+
+    await popup.reload();
+    await until('popup loaded', () => popup.locator('.tag').count());
+    await until('no link to the board that is already open', () => popup.locator('#openBoard').isHidden());
+    await until('× is inside its tag, even for long names', () => popup.locator('.tag').evaluateAll(tags => tags.every(t =>
+      t.querySelector('button').getBoundingClientRect().right <= t.getBoundingClientRect().right)));
+    return {};
   }
 };
 
