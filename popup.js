@@ -51,7 +51,10 @@ function renderField(name) {
   team()[name].forEach((val, i) => {
     if (filters[name] && !val.toLowerCase().includes(filters[name].toLowerCase())) return;
     const tag = document.createElement('span');
-    tag.className = 'tag'; tag.textContent = val;
+    tag.className = 'tag'; tag.title = val;
+    const label = document.createElement('span');
+    label.className = 'tag-label'; label.textContent = val;
+    tag.appendChild(label);
     const x = document.createElement('button');
     x.type = 'button'; x.textContent = '×';
     x.title = name === 'members' ? 'Move to Hidden users' : 'Move back to Team members';

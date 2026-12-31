@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- One GIF frame: browser bar, board screenshot, popup screenshot, cursor and caption. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; width: 1200px; height: 760px; position: relative; overflow: hidden; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff }
+  img { display: block }
+  .bar { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #dfe1e6 }
+  .light { width: 11px; height: 11px; border-radius: 50%; background: #a5adba }
+  #url { flex: 1; margin: 0 8px; padding: 6px 14px; border-radius: 14px; background: #fff; color: #44546f }
+  #icon { width: 32px; height: 32px; padding: 5px; border-radius: 6px }
+  #icon.open { background: #b3bac5 }
+  #popup { position: absolute; top: 48px; right: 12px; border-radius: 8px; box-shadow: 0 0 0 1px #a5adba, 0 6px 0 #091e4214 }
+  #popup[hidden] { display: none }
+  #caption { position: absolute; inset: 712px 0 0; display: grid; place-items: center; background: #172b4d; color: #fff; font-size: 18px; font-weight: 600 }
+  #cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px }
+  #ring { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 3px solid #ff991f; border-radius: 50% }
+  #ring[hidden] { display: none }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span class="light"></span><span class="light"></span><span class="light"></span>
+    <span id="url"></span><img id="icon" src="../../icons/icon48.png" alt="">
+  </div>
+  <img id="board" alt="">
+  <img id="popup" alt="" hidden>
+  <div id="caption"></div>
+  <div id="ring" hidden></div>
+  <svg id="cursor" viewBox="0 0 22 22"><path d="M2 1v17l4.5-4 3 7 3.2-1.4-3-6.8H16z" fill="#000" stroke="#fff" stroke-width="1.5"/></svg>
+</body>
+</html>
