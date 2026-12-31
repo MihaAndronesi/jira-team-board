@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Jira Team Board Organizer",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Organize the Jira Standup participant list by team: team members first, everyone else last, with easy removal.",
   "permissions": [
     "storage"
