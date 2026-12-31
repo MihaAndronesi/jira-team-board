@@ -9,6 +9,33 @@ Chrome extension (Manifest V3) for Jira Cloud boards (e.g. **LC Nexus Board**). 
 
 > Note: "Remove" only hides the participant in your own browser. It does not delete the user or any issue in Jira.
 
+## Demo
+
+**Set up your team**: import the Standup participants, hide the people who are not in your team, save.
+
+![Importing participants, hiding non-team users and saving; the Standup list then shows only the team](docs/examples/setup-team.gif)
+
+| Before | After |
+|---|---|
+| ![Standup list in Jira's order](docs/examples/standup-before.png) | ![Team members first, the others last with a "not in team" badge](docs/examples/standup-after.png) |
+
+**Hide and restore people** directly from the Standup list:
+
+![Removing a user from the Standup list and restoring them with Show again](docs/examples/hide-and-restore.gif)
+
+**Work with several boards**, each with its own team and sort order:
+
+![Switching between board tabs, changing the sort order and opening another board](docs/examples/multiple-boards.gif)
+
+<details>
+<summary>The popup</summary>
+
+![Extension popup with board tabs, team members and hidden users](docs/examples/popup.png)
+
+</details>
+
+The demo uses a fake board with fictional names.
+
 ## Installation
 
 1. Download or clone the repository:
@@ -58,6 +85,18 @@ The configuration is stored per board in `chrome.storage.sync`, so it follows yo
 
 Jira changes its HTML from time to time. If the list does not reorder or **⬇ Import** finds nobody, make sure the Standup panel is open, then adjust the selector in `findLanes()` in `content.js`.
 
+## Development
+
+The extension has no build step and does not need npm. npm is only used to regenerate the demo images after you change the extension (Node.js 20+):
+
+```
+npm install
+npm run demo:install   # once: downloads Chromium for Playwright
+npm run demo           # rewrites the images in docs/examples
+```
+
+The script loads the extension from this folder in Chromium and uses it on a fake board, so no Jira account is needed. It checks every step; if one fails, the existing images are kept. Use `npm run demo -- setup-team` for a single scenario and `npm run demo:headed` to watch the browser. The scenarios are in `scripts/demo/record.mjs`.
+
 ## Structure
 
 ```
@@ -66,4 +105,7 @@ content.js         reorder/hide logic
 content.css        styles for the badge, button and restore bar
 popup.html/js/css  configuration UI (tabs, tag fields, update info)
 icons/             icons
+scripts/demo/      demo recorder (scenarios, fake board, GIF frame)
+docs/examples/     generated demo images
+AGENTS.md          instructions for AI coding assistants
 ```

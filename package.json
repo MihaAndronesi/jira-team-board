@@ -1,0 +1,19 @@
+{
+  "name": "jira-team-board",
+  "private": true,
+  "description": "Development scripts for the Jira Team Board Organizer extension (the extension itself needs no build).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "demo:install": "playwright install chromium",
+    "demo": "node scripts/demo/record.mjs",
+    "demo:headed": "node scripts/demo/record.mjs --headed"
+  },
+  "devDependencies": {
+    "gifenc": "^1.0.3",
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0"
+  }
+}
